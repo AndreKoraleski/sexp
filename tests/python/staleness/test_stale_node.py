@@ -116,6 +116,46 @@ class TestStaleAfterExtract:
             repr(a)
 
 
+class TestNotStaleAfterInsertion:
+    def test_append(self) -> None:
+        tree, a, _b, _c, _d = _four()
+        tree.append(tree.new_atom("z"))
+        assert a.value == "a"
+
+    def test_prepend(self) -> None:
+        tree, a, _b, _c, _d = _four()
+        tree.prepend(tree.new_atom("z"))
+        assert a.value == "a"
+
+    def test_insert_after(self) -> None:
+        tree, a, b, _c, _d = _four()
+        tree.insert_after(a, tree.new_atom("z"))
+        assert b.value == "b"
+
+    def test_moved_node(self) -> None:
+        tree, a, _b, _c, _d = _four()
+        tree.append(a)
+        assert a.value == "a"
+        assert repr(tree) == "(b c d a)"
+
+    def test_iterator(self) -> None:
+        tree = sexp.parse("(a b)")
+        tree_iterator = iter(tree)
+        next(tree_iterator)
+        tree.append(tree.new_atom("z"))
+        assert [node.value for node in tree_iterator] == ["b", "z"]
+
+    def test_repr_is_not_cached_across_insertion(self) -> None:
+        tree = sexp.parse("((a) b)")
+        inner = tree[0]
+        assert repr(inner) == "(a)"
+        inner.append(tree.new_atom("z"))
+        assert repr(inner) == "(a z)"
+        assert repr(tree) == "((a z) b)"
+        tree[0].prepend(tree.new_atom("y"))
+        assert repr(tree) == "((y a z) b)"
+
+
 class TestRootNeverStale:
     def test_root_usable_after_child_remove(self) -> None:
         tree = sexp.parse("(a b c)")

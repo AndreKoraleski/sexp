@@ -95,7 +95,7 @@ impl SExp {
         // After remove()/extract() the slab slot is freed; leaving the snapshot stale ensures
         // subsequent accesses correctly raise RuntimeError.
         // Iterators (SExpIter) use a plain u64 and never refresh - they must go stale on every
-        // structural change.
+        // compaction.
         let tree = self.tree.get(py);
         if tree.contains_node(self.node) {
             self.version.store(tree.version(), Ordering::Relaxed);

@@ -46,7 +46,7 @@ pub fn append(tree: &mut Tree, parent: NodeId, child: NodeId) {
     }
     tree.nodes[parent].last_child = Some(child);
     tree.nodes[parent].child_count += 1;
-    tree.bump_version();
+    tree.clear_repr_cache();
 }
 
 /// Inserts `child` as the first child of `parent`.
@@ -76,7 +76,7 @@ pub fn prepend(tree: &mut Tree, parent: NodeId, child: NodeId) {
     }
     tree.nodes[parent].first_child = Some(child);
     tree.nodes[parent].child_count += 1;
-    tree.bump_version();
+    tree.clear_repr_cache();
 }
 
 /// Inserts `child` immediately after `after` within the same parent.
@@ -112,7 +112,7 @@ pub fn insert_after(tree: &mut Tree, parent: NodeId, after: Option<NodeId>, chil
                 None => tree.nodes[parent].last_child = Some(child),
             }
             tree.nodes[parent].child_count += 1;
-            tree.bump_version();
+            tree.clear_repr_cache();
         }
     }
 }

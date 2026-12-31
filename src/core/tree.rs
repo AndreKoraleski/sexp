@@ -87,9 +87,9 @@ impl Tree {
 
     /// Clears the repr cache without bumping the tree version.
     ///
-    /// Use this for mutations that do not change node identity (e.g. `set_value`): the
-    /// cache must be invalidated so the next `__repr__` re-serializes, but other handles pointing
-    /// at the same node should not become stale.
+    /// Use this for mutations that do not free any node (e.g. `set_value` and `append`): the
+    /// cache must be invalidated so the next `__repr__` re-serializes, but existing handles
+    /// should not become stale.
     pub(crate) fn clear_repr_cache(&mut self) {
         self.repr_cache = None;
     }
