@@ -7,8 +7,8 @@ from sexp import parse, SExp
 
 tree = parse("(config (host localhost) (port 8080))")
 
-tree["host"][1].value   # 'localhost'
-tree["port"][1].value   # '8080'
+tree["host"][1].value  # 'localhost'
+tree["port"][1].value  # '8080'
 ```
 
 `parse()` returns an `SExp` that is itself the root node.  Every handle
@@ -22,11 +22,11 @@ pointing into the same shared tree.
 ### By position
 
 ```python
-node[0]     # first child
-node[-1]    # last child
-node[1:4]   # list[SExp] — any slice syntax works
-node.head   # first child, raises IndexError if empty
-node.tail   # iterator over children[1:]
+node[0]  # first child
+node[-1]  # last child
+node[1:4]  # list[SExp] — any slice syntax works
+node.head  # first child, raises IndexError if empty
+node.tail  # iterator over children[1:]
 ```
 
 ### By key
@@ -43,11 +43,11 @@ tagged-list formats and plain symbol lookup:
 
 ```python
 tree = parse("(point x 1 y 2)")
-tree["x"]   # the atom 'x'
-tree["y"]   # the atom 'y'
+tree["x"]  # the atom 'x'
+tree["y"]  # the atom 'y'
 
 tree = parse("(define (square x) (* x x))")
-tree["square"]   # the sub-list (square x)
+tree["square"]  # the sub-list (square x)
 ```
 
 Raises `KeyError` if no match is found.
@@ -67,10 +67,10 @@ tree was compacted.  Mutating atom *values* is safe during iteration.
 ### Inspecting a node
 
 ```python
-node.is_atom        # True → leaf atom, False → list
-node.value          # str   (TypeError on a list)
-len(node)           # number of direct children (always 0 for atoms)
-node.parent         # SExp | None  (None only for the root node)
+node.is_atom  # True → leaf atom, False → list
+node.value  # str   (TypeError on a list)
+len(node)  # number of direct children (always 0 for atoms)
+node.parent  # SExp | None  (None only for the root node)
 ```
 
 ---
@@ -86,11 +86,11 @@ The rule: **re-query from the root after any `remove()` or `extract()`**.
 
 ```python
 tree = parse("(a b c)")
-b = tree[0]          # handle to 'a'
-b.remove()           # compacts the array — every handle is now stale
-repr(tree)           # OK — tree itself is always revalidated at the root
-b.is_atom            # RuntimeError: stale node handle
-tree[0].is_atom      # OK — re-queried after remove
+b = tree[0]  # handle to 'a'
+b.remove()  # compacts the array — every handle is now stale
+repr(tree)  # OK — tree itself is always revalidated at the root
+b.is_atom  # RuntimeError: stale node handle
+tree[0].is_atom  # OK — re-queried after remove
 ```
 
 The other mutation operations — `append`, `prepend`, `insert_after`,
@@ -112,7 +112,7 @@ tree = parse("(point 1.0 2.0)")
 for child in tree:
     if child.is_atom:
         child.value = str(float(child.value) * 2)
-repr(tree)   # '(point 2.0 4.0)'
+repr(tree)  # '(point 2.0 4.0)'
 ```
 
 ### Moving nodes
@@ -123,8 +123,8 @@ somewhere it is detached first, then reattached at the new position.
 
 ```python
 tree = parse("(a b c)")
-tree.insert_after(tree[-1], tree[0])   # moves 'a' after 'c'
-repr(tree)   # '(b c a)'
+tree.insert_after(tree[-1], tree[0])  # moves 'a' after 'c'
+repr(tree)  # '(b c a)'
 ```
 
 `child` must belong to the same tree as `self`.  Passing a node from a
@@ -144,14 +144,14 @@ tree = parse("(record name Alice age 30)")
 # remove 'age' — break immediately; re-query for the next pass
 for child in tree:
     if child.is_atom and child.value == "age":
-        child.remove()    # all handles stale after this
+        child.remove()  # all handles stale after this
         break
 # now remove '30' — fresh iteration after the prior compaction
 for child in tree:
     if child.is_atom and child.value == "30":
         child.remove()
         break
-repr(tree)   # '(record name Alice)'
+repr(tree)  # '(record name Alice)'
 ```
 
 ---
@@ -161,15 +161,15 @@ repr(tree)   # '(record name Alice)'
 Allocate nodes with `new_atom` / `new_list`, then attach them.
 
 ```python
-tree = SExp()                      # empty root list
+tree = SExp()  # empty root list
 name = tree.new_atom("Alice")
-age  = tree.new_atom("30")
-tag  = tree.new_list()
+age = tree.new_atom("30")
+tag = tree.new_list()
 tag.append(tree.new_atom("record"))
 tag.append(name)
 tag.append(age)
 tree.append(tag)
-repr(tree)   # '((record Alice 30))'
+repr(tree)  # '((record Alice 30))'
 ```
 
 Unattached nodes live in the tree's arena and are not serialised.  You can
@@ -186,9 +186,9 @@ handles for the source tree are **not** invalidated.
 
 ```python
 doc = parse("(record (name Alice) (age 30))")
-name_copy = doc["name"].clone()   # new SExp rooted at '(name Alice)'
-repr(name_copy)   # '(name Alice)'
-repr(doc)         # unchanged: '(record (name Alice) (age 30))'
+name_copy = doc["name"].clone()  # new SExp rooted at '(name Alice)'
+repr(name_copy)  # '(name Alice)'
+repr(doc)  # unchanged: '(record (name Alice) (age 30))'
 ```
 
 ### `extract()` — atomic move
@@ -200,10 +200,10 @@ Use it to split a document into independent trees.
 doc = parse("(doc (a 1) (b 2) (c 3))")
 parts = []
 while len(doc) > 0:
-    parts.append(doc[0].extract())   # re-query [0] after each extract
-repr(parts[0])   # '(a 1)'
-repr(parts[1])   # '(b 2)'
-repr(parts[2])   # '(c 3)'
+    parts.append(doc[0].extract())  # re-query [0] after each extract
+repr(parts[0])  # '(a 1)'
+repr(parts[1])  # '(b 2)'
+repr(parts[2])  # '(c 3)'
 ```
 
 Because `extract()` compacts the source tree, **re-query `[0]` on each
@@ -224,8 +224,8 @@ tree = parse("""
     (debug true)))
 """)
 
-host  = tree["config"]["host"][1].value
-port  = int(tree["config"]["port"][1].value)
+host = tree["config"]["host"][1].value
+port = int(tree["config"]["port"][1].value)
 debug = tree["config"]["debug"][1].value == "true"
 ```
 
@@ -234,7 +234,7 @@ debug = tree["config"]["debug"][1].value == "true"
 ```python
 tree["config"]["host"][1].value = "example.com"
 tree["config"]["port"][1].value = "443"
-repr(tree["config"])   # '(config (host example.com) (port 443) (debug true))'
+repr(tree["config"])  # '(config (host example.com) (port 443) (debug true))'
 ```
 
 ### Collecting all atoms at any depth
@@ -246,6 +246,7 @@ def atoms(node):
     else:
         for child in node:
             yield from atoms(child)
+
 
 list(atoms(parse("(a (b c) (d (e f)))")))
 # ['a', 'b', 'c', 'd', 'e', 'f']
@@ -264,10 +265,10 @@ while found:
     found = False
     for child in tree:
         if child.is_atom and child.value.isdigit():
-            child.remove()   # all handles stale — break and restart
+            child.remove()  # all handles stale — break and restart
             found = True
             break
-repr(tree)   # '(a b c)'
+repr(tree)  # '(a b c)'
 ```
 
 If you only need to remove *one* node, a single pass is enough:
@@ -276,5 +277,5 @@ If you only need to remove *one* node, a single pass is enough:
 for child in tree:
     if child.is_atom and child.value == "1":
         child.remove()
-        break   # must break, continuing the loop would RuntimeError
+        break  # must break, continuing the loop would RuntimeError
 ```
