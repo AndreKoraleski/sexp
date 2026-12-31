@@ -2,10 +2,10 @@ use super::{node::NodeId, tree::Tree};
 
 /// Returns `true` when linking `child` under `parent` would create a cycle, i.e. `child` is
 /// already an ancestor of `parent` (meaning `parent` already lives inside `child`'s subtree).
-fn would_create_cycle(tree: &Tree, parent: NodeId, child: NodeId) -> bool {
-    // Fast path: an unattached node has no descendants and cannot be anyone's
-    // ancestor. This covers the common case of appending a freshly-allocated node.
-    if tree.nodes[child].parent.is_none() {
+pub(crate) fn would_create_cycle(tree: &Tree, parent: NodeId, child: NodeId) -> bool {
+    // Fast path: a node without children cannot be anyone's ancestor. This covers
+    // the common case of appending a freshly-allocated node.
+    if tree.nodes[child].first_child.is_none() {
         return parent == child; // only a cycle if a node is attached under itself
     }
     let mut cursor = Some(parent);
@@ -46,7 +46,7 @@ pub fn append(tree: &mut Tree, parent: NodeId, child: NodeId) {
     }
     tree.nodes[parent].last_child = Some(child);
     tree.nodes[parent].child_count += 1;
-    tree.bump_version();
+    tree.clear_repr_cache();
 }
 
 /// Inserts `child` as the first child of `parent`.
@@ -76,7 +76,7 @@ pub fn prepend(tree: &mut Tree, parent: NodeId, child: NodeId) {
     }
     tree.nodes[parent].first_child = Some(child);
     tree.nodes[parent].child_count += 1;
-    tree.bump_version();
+    tree.clear_repr_cache();
 }
 
 /// Inserts `child` immediately after `after` within the same parent.
@@ -112,7 +112,7 @@ pub fn insert_after(tree: &mut Tree, parent: NodeId, after: Option<NodeId>, chil
                 None => tree.nodes[parent].last_child = Some(child),
             }
             tree.nodes[parent].child_count += 1;
-            tree.bump_version();
+            tree.clear_repr_cache();
         }
     }
 }

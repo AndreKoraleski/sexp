@@ -95,12 +95,24 @@ impl SExp {
         // After remove()/extract() the slab slot is freed; leaving the snapshot stale ensures
         // subsequent accesses correctly raise RuntimeError.
         // Iterators (SExpIter) use a plain u64 and never refresh - they must go stale on every
-        // structural change.
+        // compaction.
         let tree = self.tree.get(py);
         if tree.contains_node(self.node) {
             self.version.store(tree.version(), Ordering::Relaxed);
         }
         Ok(result)
+    }
+
+    /// Checks that `child` is live and can be linked under this node. The core panics on both,
+    /// which would abort the interpreter.
+    fn check_child(&self, tree: &Tree, child: &SExp) -> PyResult<()> {
+        if child.is_stale(tree) {
+            return Err(stale_error());
+        }
+        if mutation::would_create_cycle(tree, self.node, child.node) {
+            return Err(PyValueError::new_err("cannot insert a node into itself"));
+        }
+        Ok(())
     }
 
     fn collect_children(&self, py: Python<'_>) -> PyResult<Vec<Py<SExp>>> {
@@ -358,6 +370,7 @@ impl SExp {
     fn append(&self, py: Python<'_>, child: &SExp) -> PyResult<()> {
         assert_same_tree(&self.tree, &child.tree)?;
         self.with_tree_mut(py, |tree| {
+            self.check_child(tree, child)?;
             mutation::append(tree, self.node, child.node);
             Ok(())
         })
@@ -367,6 +380,7 @@ impl SExp {
     fn prepend(&self, py: Python<'_>, child: &SExp) -> PyResult<()> {
         assert_same_tree(&self.tree, &child.tree)?;
         self.with_tree_mut(py, |tree| {
+            self.check_child(tree, child)?;
             mutation::prepend(tree, self.node, child.node);
             Ok(())
         })
@@ -382,6 +396,10 @@ impl SExp {
         self.with_tree_mut(py, |tree| {
             if after.is_some_and(|a| a.is_stale(tree)) {
                 return Err(stale_error());
+            }
+            self.check_child(tree, child)?;
+            if after_id == Some(child.node) {
+                return Err(PyValueError::new_err("cannot insert a node after itself"));
             }
             mutation::insert_after(tree, self.node, after_id, child.node);
             Ok(())
