@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Updated PyO3 to 0.30, which includes the fixes for RUSTSEC-2026-0176 and
+  RUSTSEC-2026-0177.
+
+---
+
 ## [2.0.3] - 2026-03-11
 
 ### Added
