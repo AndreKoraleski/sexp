@@ -5,6 +5,7 @@
 ```python
 from sexp import parse
 
+
 def parse(source: str | bytes | bytearray) -> SExp: ...
 ```
 
@@ -18,9 +19,9 @@ Parse an S-expression and return the root node.
 One top-level form means one atom or one list:
 
 ```python
-parse("hello")         # ok — single atom
-parse("(a b c)")       # ok — single list
-parse("(a) (b)")       # ParseError — two forms
+parse("hello")  # ok — single atom
+parse("(a b c)")  # ok — single list
+parse("(a) (b)")  # ParseError — two forms
 ```
 
 To parse a sequence of multiple forms, wrap them in an outer list first:
@@ -65,7 +66,7 @@ programmatically without parsing anything.
 ```python
 tree = SExp()
 tree.append(tree.new_atom("hello"))
-repr(tree)   # '(hello)'
+repr(tree)  # '(hello)'
 ```
 
 ### Staleness
@@ -84,12 +85,12 @@ connectivity fields and do not compact the array.
 ### Indexing, slicing, and iteration
 
 ```python
-len(node)             # number of direct children
-node[0]               # child at index 0  (IndexError if out of range)
-node[-1]              # last child
-node[1:3]             # list[SExp] — slice (supports step and negative indices)
-node["key"]           # first child matching "key" (see below)
-for child in node:    # iterate direct children
+len(node)  # number of direct children
+node[0]  # child at index 0  (IndexError if out of range)
+node[-1]  # last child
+node[1:3]  # list[SExp] — slice (supports step and negative indices)
+node["key"]  # first child matching "key" (see below)
+for child in node:  # iterate direct children
     ...
 ```
 
@@ -102,11 +103,11 @@ for child in node:    # iterate direct children
 
 ```python
 tree = parse("(config (host localhost) (port 8080))")
-tree["host"]             # returns the (host localhost) node
-tree["host"][1].value    # 'localhost'
+tree["host"]  # returns the (host localhost) node
+tree["host"][1].value  # 'localhost'
 
 tree = parse("(flags -v debug)")
-tree["debug"]            # returns the atom node 'debug'
+tree["debug"]  # returns the atom node 'debug'
 ```
 
 Raises `KeyError` if no child matches.
@@ -114,16 +115,16 @@ Raises `KeyError` if no child matches.
 ### Membership
 
 ```python
-"atom" in node    # True if any direct child is an atom with that value
-child in node     # True if child is a direct child of this node
+"atom" in node  # True if any direct child is an atom with that value
+child in node  # True if child is a direct child of this node
 ```
 
 ### Equality
 
 ```python
-parse("(a b)") == parse("(a b)")   # True — structural, works across trees
-parse("(a b)") != parse("(a x)")   # True
-hash(node)                         # TypeError — SExp is unhashable
+parse("(a b)") == parse("(a b)")  # True — structural, works across trees
+parse("(a b)") != parse("(a x)")  # True
+hash(node)  # TypeError — SExp is unhashable
 ```
 
 ---
@@ -131,16 +132,16 @@ hash(node)                         # TypeError — SExp is unhashable
 ### Properties
 
 ```python
-node.is_atom     # bool — True for leaf atoms, False for lists
-node.parent      # SExp | None — parent node, None only at the root
-node.head        # SExp — first child  (IndexError if empty)
-node.tail        # Iterator[SExp] over children[1:]
+node.is_atom  # bool — True for leaf atoms, False for lists
+node.parent  # SExp | None — parent node, None only at the root
+node.head  # SExp — first child  (IndexError if empty)
+node.tail  # Iterator[SExp] over children[1:]
 ```
 
 ### Atom value
 
 ```python
-node.value          # str — atom string content (TypeError on list nodes)
+node.value  # str — atom string content (TypeError on list nodes)
 node.value = "new"  # mutate atom string in-place  (TypeError on list nodes)
 ```
 
@@ -224,7 +225,7 @@ Raises `ValueError` if called on the root node.
 ### Serialisation
 
 ```python
-repr(node)   # canonical S-expression string for this subtree
+repr(node)  # canonical S-expression string for this subtree
 ```
 
 The root of an empty tree serialises to `''` (empty string).

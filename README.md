@@ -24,9 +24,9 @@ from sexp import parse
 
 tree = parse("(define (square x) (* x x))")
 
-tree[0].value         # 'define'
-tree[1][0].value      # 'square'
-tree.head.value       # 'define'
+tree[0].value  # 'define'
+tree[1][0].value  # 'square'
+tree.head.value  # 'define'
 
 for node in tree:
     print(node)
