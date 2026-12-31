@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `append`, `prepend` and `insert_after` no longer make existing handles and
   iterators stale. This broke in 2.0.4.
+- Inserting a removed node, or a node into or after itself, now raises an error
+  instead of crashing or hanging the interpreter.
 
 ---
 
