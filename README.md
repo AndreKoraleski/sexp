@@ -8,6 +8,12 @@
 
 A fast S-expression library for Python.
 
+It reads loose text such as `(port 8080)` into a tree you can edit, which suits
+configuration files and Lisp-like messages. The library is stable and only
+receives fixes. For data that is signed, hashed or comes from an untrusted
+source, use [csexpr](https://github.com/AndreKoraleski/csexpr), which follows
+RFC 9804.
+
 ## Installation
 
 ```bash
@@ -24,9 +30,9 @@ from sexp import parse
 
 tree = parse("(define (square x) (* x x))")
 
-tree[0].value         # 'define'
-tree[1][0].value      # 'square'
-tree.head.value       # 'define'
+tree[0].value  # 'define'
+tree[1][0].value  # 'square'
+tree.head.value  # 'define'
 
 for node in tree:
     print(node)

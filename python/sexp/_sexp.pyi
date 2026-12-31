@@ -140,7 +140,8 @@ class SExp:
             child (SExp): The node to append. Must belong to the same tree as *self*.
 
         Raises:
-            ValueError: If *child* belongs to a different tree.
+            ValueError: If *child* belongs to a different tree, or if *self* is inside it.
+            RuntimeError: If *child* has been removed.
 
         """
         ...
@@ -154,7 +155,8 @@ class SExp:
             child (SExp): The node to prepend. Must belong to the same tree as *self*.
 
         Raises:
-            ValueError: If *child* belongs to a different tree.
+            ValueError: If *child* belongs to a different tree, or if *self* is inside it.
+            RuntimeError: If *child* has been removed.
 
         """
         ...
@@ -168,7 +170,9 @@ class SExp:
             child (SExp): The node to insert. Must belong to the same tree as *self*.
 
         Raises:
-            ValueError: If *after* or *child* belong to a different tree.
+            ValueError: If *after* or *child* belong to a different tree, if *self* is inside
+                *child*, or if *after* is *child*.
+            RuntimeError: If *after* or *child* has been removed.
 
         """
         ...
